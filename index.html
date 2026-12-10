@@ -9,6 +9,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Meeting Notes">
     <meta name="theme-color" content="#0F1219">
+    <meta name="color-scheme" content="dark light">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgZmlsbD0iIzE0MTMxMiIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBkeT0iLjM1ZW0iIGZpbGw9IiNmZmYiIGZvbnQtc2l6ZT0iMjUwIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPk08L3RleHQ+PC9zdmc+">
 
@@ -21,6 +22,7 @@
 
     <style>
         :root {
+            color-scheme: light;
             --text-scale: 1.0;
             --list-scale: 1.0;
             --cols: 2;
@@ -52,6 +54,7 @@
         }
 
         .dark {
+            color-scheme: dark;
             --bg-gradient-start: #0F1219;
             --bg-gradient-end: #151924;
             --bg-ambient:
@@ -79,6 +82,7 @@
         }
 
         .theme-aqua {
+            color-scheme: light;
             --bg-gradient-start: #E6F6F7;
             --bg-gradient-end: #D4EEF0;
             --bg-ambient:
@@ -106,6 +110,27 @@
         }
 
         *, *::before, *::after { box-sizing: border-box; }
+        button:focus-visible,
+        input:focus-visible,
+        textarea:focus-visible,
+        select:focus-visible,
+        summary:focus-visible,
+        [tabindex]:focus-visible {
+            outline: 2px solid var(--accent-color);
+            outline-offset: 2px;
+        }
+        button:focus:not(:focus-visible),
+        summary:focus:not(:focus-visible) {
+            outline: none;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
         html, body {
             position: fixed;
             inset: 0;
@@ -1501,6 +1526,8 @@
             border: 1px solid var(--border-color);
             background: var(--bg-panel);
             font-size: 0.86rem;
+            content-visibility: auto;
+            contain-intrinsic-size: auto 44px;
         }
         .db-row-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
         .db-row-sub { font-size: 0.72rem; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1539,6 +1566,8 @@
             align-items: center;
             gap: 0.5rem;
             margin-bottom: 0.45rem;
+            content-visibility: auto;
+            contain-intrinsic-size: auto 56px;
         }
 
         /* ── Autocomplete ── */
@@ -1558,6 +1587,8 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            content-visibility: auto;
+            contain-intrinsic-size: auto 38px;
         }
         .ac-item:last-child { border-bottom: none; }
         .ac-item:hover { background: var(--bg-subtle); }
@@ -1569,6 +1600,174 @@
             border-radius: 99px;
             border: 1px solid var(--border-color);
         }
+
+        /* ── Offline & OCR Name Extractor Modal ── */
+        .extract-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            margin-bottom: 0.6rem;
+            align-items: center;
+        }
+        .extract-ocr-bar {
+            display: none;
+            margin-bottom: 0.6rem;
+            padding: 0.55rem 0.75rem;
+            border-radius: 10px;
+            border: 1px solid var(--accent-border);
+            background: var(--accent-bg);
+            font-size: 0.78rem;
+            color: var(--text-primary);
+        }
+        .extract-ocr-bar.visible { display: block; }
+        .extract-progress-track {
+            width: 100%;
+            height: 6px;
+            border-radius: 99px;
+            background: var(--bg-subtle);
+            overflow: hidden;
+            margin-top: 0.4rem;
+        }
+        .extract-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--accent-color);
+            transition: width 0.2s ease;
+        }
+        .extract-img-preview {
+            display: none;
+            max-height: 110px;
+            max-width: 100%;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            margin-top: 0.45rem;
+            object-fit: contain;
+        }
+        .extract-summary {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.76rem;
+            color: var(--text-secondary);
+            margin: 0.6rem 0 0.4rem;
+        }
+        .extract-preview-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            max-height: 240px;
+            overflow-y: auto;
+            padding-right: 2px;
+        }
+        .extract-preview-row {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.35rem 0.55rem;
+            border-radius: 9px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-panel);
+            content-visibility: auto;
+            contain-intrinsic-size: auto 42px;
+        }
+        .extract-preview-row.is-dup {
+            opacity: 0.72;
+            border-style: dashed;
+        }
+        .extract-preview-row input[type="checkbox"] {
+            width: 17px;
+            height: 17px;
+            accent-color: var(--accent-color);
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+        .extract-preview-row input[type="text"] {
+            flex: 1;
+            min-width: 0;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-primary);
+            font-family: 'Sarabun', sans-serif;
+            font-size: 0.9rem;
+            padding: 0.2rem 0.4rem;
+            border-radius: 6px;
+        }
+        .extract-preview-row input[type="text"]:focus {
+            border-color: var(--accent-border);
+            background: var(--bg-overlay-solid);
+        }
+        .extract-badge {
+            font-size: 0.66rem;
+            padding: 0.12rem 0.42rem;
+            border-radius: 6px;
+            font-weight: 600;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .extract-badge.dup {
+            background: rgba(245, 158, 11, 0.16);
+            color: #d97706;
+            border: 1px solid rgba(245, 158, 11, 0.35);
+        }
+        .dark .extract-badge.dup { color: #fbbf24; }
+        .extract-badge.recovered {
+            background: rgba(34, 197, 94, 0.14);
+            color: #15803d;
+            border: 1px solid rgba(34, 197, 94, 0.32);
+        }
+        .dark .extract-badge.recovered { color: #4ade80; }
+        .extract-rejected-box {
+            margin-top: 0.65rem;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 0.45rem 0.65rem;
+            background: var(--bg-subtle);
+            font-size: 0.78rem;
+        }
+        .extract-rejected-box summary {
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--text-secondary);
+            user-select: none;
+        }
+        .extract-rejected-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+            margin-top: 0.45rem;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+        .extract-rejected-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.45rem;
+            padding: 0.3rem 0.5rem;
+            border-radius: 7px;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+        }
+        .extract-rejected-text {
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            color: var(--text-secondary);
+        }
+        .inline-dup-warn {
+            display: none;
+            font-size: 0.78rem;
+            color: #ef4444;
+            padding: 0.35rem 0.6rem;
+            border-radius: 8px;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+        .inline-dup-warn.visible { display: block; }
 
 
         /* ── Frosted Translucent Surfaces (Main Panels) + Solid Opaque Overlays (Zero Text Bleed) ── */
@@ -2115,6 +2314,7 @@
         <div class="menu-grid">
             <button class="menu-btn" id="add-btn" type="button">+ เพิ่มชื่อ</button>
             <button class="menu-btn" id="bulk-add-btn" type="button">วางหลายชื่อ</button>
+            <button class="menu-btn full" id="open-name-extract-btn" type="button">📷⚡ สกัดรายชื่อ (รูปภาพ / ข้อความสแกน)</button>
             <button class="menu-btn" id="import-excel-btn" type="button">นำเข้า Excel</button>
             <button class="menu-btn" id="copy-names-btn" type="button">คัดลอกรายชื่อ</button>
             <button class="menu-btn" id="save-list-btn" type="button">บันทึกกลุ่มชื่อ</button>
@@ -2176,6 +2376,7 @@
         <div class="modal-header"><h3 id="edit-name-modal-title">👤 เลือกหรือเพิ่มชื่อ</h3><button class="modal-close" type="button" data-close="edit-name-modal">&times;</button></div>
         <div class="modal-body" style="display:flex;flex-direction:column;gap:0.55rem;min-height:0;">
             <input type="text" id="edit-name-input" class="form-input" placeholder="พิมพ์ค้นหาหรือใส่ชื่อใหม่..." autocomplete="off">
+            <div id="edit-name-dup-warn" class="inline-dup-warn" role="alert"></div>
             <div id="autocomplete-list"></div>
         </div>
         <div class="modal-footer">
@@ -2200,12 +2401,61 @@
     </div>
 </div>
 
+<!-- Offline & OCR Name Extractor Modal (No API Key) -->
+<div id="name-extract-modal" class="modal-overlay hidden">
+    <div class="modal-box" style="max-width:620px;max-height:90vh;">
+        <div class="modal-header">
+            <h3>📷⚡ สกัดรายชื่อ (ออฟไลน์ + อ่านรูปในเครื่อง)</h3>
+            <button class="modal-close" type="button" data-close="name-extract-modal">&times;</button>
+        </div>
+        <div class="modal-body" style="overflow-y:auto;">
+            <div class="extract-toolbar">
+                <button class="btn-primary" type="button" id="extract-img-btn" style="font-size:0.8rem;padding:0.42rem 0.75rem;">📷 อ่านชื่อจากรูปใบรายชื่อ</button>
+                <button class="btn-secondary" type="button" id="extract-run-offline-btn" style="font-size:0.8rem;padding:0.42rem 0.75rem;">⚡ คัดชื่อจากข้อความ (ออฟไลน์)</button>
+                <button class="btn-secondary" type="button" id="extract-clear-btn" style="font-size:0.78rem;padding:0.42rem 0.65rem;">ล้าง</button>
+                <span style="font-size:0.72rem;color:var(--text-secondary);">ไม่ต้องใช้ API Key · รองรับ Ctrl+V วางภาพแคป</span>
+                <input type="file" id="extract-img-input" accept="image/*" style="display:none;">
+            </div>
+
+            <div id="extract-ocr-bar" class="extract-ocr-bar">
+                <div id="extract-ocr-status">กำลังเตรียมระบบอ่านรูปภาพ (Tesseract.js tha+eng)...</div>
+                <div class="extract-progress-track"><div id="extract-progress-fill" class="extract-progress-fill"></div></div>
+                <img id="extract-img-preview" class="extract-img-preview" alt="ภาพใบรายชื่อที่กำลังอ่าน">
+            </div>
+
+            <textarea id="extract-raw-textarea" style="width:100%;height:115px;padding:0.65rem;border-radius:10px;resize:vertical;font-family:'Sarabun',sans-serif;font-size:0.88rem;line-height:1.45;" placeholder="วางข้อความจากใบรายชื่อ / ผลสแกน OCR ที่นี่ หรือกดปุ่ม 📷 อ่านชื่อจากรูป / กด Ctrl+V วางภาพแคปได้เลย...&#10;ตัวอย่าง: 1. นายสมชาย ใจดี ผู้อำนวยการสำนัก..."></textarea>
+
+            <div class="extract-summary" id="extract-summary-bar" style="display:none;">
+                <span id="extract-summary-text"></span>
+                <div style="display:flex;gap:0.35rem;">
+                    <button class="db-action-btn" type="button" id="extract-select-all-btn" style="padding:0 0.5rem;font-size:0.72rem;">เลือกทั้งหมด</button>
+                    <button class="db-action-btn" type="button" id="extract-unselect-all-btn" style="padding:0 0.5rem;font-size:0.72rem;">ยกเลิกทั้งหมด</button>
+                </div>
+            </div>
+
+            <div id="extract-preview-list" class="extract-preview-list"></div>
+
+            <details id="extract-rejected-box" class="extract-rejected-box" style="display:none;">
+                <summary id="extract-rejected-summary">บรรทัดที่คัดออก (0)</summary>
+                <div id="extract-rejected-list" class="extract-rejected-list"></div>
+            </details>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary" type="button" data-close="name-extract-modal">ยกเลิก</button>
+            <button class="btn-primary" type="button" id="extract-confirm-btn" disabled>เพิ่มรายชื่อที่เลือก (0)</button>
+        </div>
+    </div>
+</div>
+
 <!-- Bulk Add Modal -->
 <div id="bulk-add-modal" class="modal-overlay hidden">
     <div class="modal-box">
         <div class="modal-header"><h3>วางรายชื่อหลายคน</h3><button class="modal-close" type="button" data-close="bulk-add-modal">&times;</button></div>
         <div class="modal-body">
-            <p style="font-size:0.78rem;color:var(--text-secondary);margin:0 0 0.5rem;">ใส่ชื่อทีละบรรทัด (รองรับการเติมคำอัตโนมัติจากฐานข้อมูล):</p>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.5rem;flex-wrap:wrap;">
+                <p style="font-size:0.78rem;color:var(--text-secondary);margin:0;">ใส่ชื่อทีละบรรทัด (กันชื่อซ้ำอัตโนมัติ + เติมคำจากฐานข้อมูล):</p>
+                <button class="btn-secondary" type="button" id="bulk-open-extract-btn" style="font-size:0.74rem;padding:0.25rem 0.55rem;">📷⚡ สกัดจากรูป/ข้อความสแกน</button>
+            </div>
             <div style="position:relative;">
                 <textarea id="bulk-textarea" style="width:100%;height:200px;padding:0.75rem;border-radius:10px;resize:none;font-family:'Sarabun',sans-serif;font-size:0.95rem;" placeholder="นายสมชาย ใจดี&#10;นางสาวสมหญิง รักชาติ"></textarea>
                 <div id="bulk-autocomplete-list" style="position:absolute;background:var(--bg-panel-solid);border:1px solid var(--border-color);border-radius:10px;max-height:150px;overflow-y:auto;z-index:650;display:none;margin-top:2px;box-shadow:0 8px 24px rgba(0,0,0,0.35);min-width:200px;max-width:90%;"></div>
@@ -2441,6 +2691,22 @@ requestAnimationFrame(function () {
     const gf = document.getElementById('gf-link');
     if (gf) gf.media = 'all';
 });
+
+// ── Modern Deep Clone (structuredClone with fallback) & Name Normalization Helpers ──
+function deepClone(obj) {
+    if (typeof structuredClone === 'function') {
+        try { return structuredClone(obj); } catch (e) {}
+    }
+    return JSON.parse(JSON.stringify(obj));
+}
+function normalizeNameKey(name) {
+    return String(name || '').trim().replace(/\s+/g, ' ').toLowerCase();
+}
+function hasParticipantName(name, excludeId = null) {
+    const key = normalizeNameKey(name);
+    if (!key) return false;
+    return participants.some(p => p.id !== excludeId && normalizeNameKey(p.name) === key);
+}
 
 // Firebase SDK bindings (populated by optional <script type="module"> bridge below when configured)
 let initializeApp, getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect,
@@ -2833,9 +3099,9 @@ function writePendingSessionShadow(sessionId) {
     const payload = {
         sessionId,
         committeeId: currentCommitteeId,
-        participants: JSON.parse(JSON.stringify(participants)),
+        participants: deepClone(participants),
         columnCount,
-        seatingLayout: JSON.parse(JSON.stringify(seatingLayout)),
+        seatingLayout: deepClone(seatingLayout),
         partStepMode: curS?.partStepMode || 'odd',
         meetingRoom: curS?.meetingRoom || '',
         startTime: curS?.startTime || '',
@@ -3025,6 +3291,7 @@ function applyTheme(mode) {
     const valid = (mode === 'light' || mode === 'aqua' || mode === 'dark') ? mode : 'dark';
     document.body.classList.toggle('dark', valid === 'dark');
     document.body.classList.toggle('theme-aqua', valid === 'aqua');
+    document.documentElement.style.colorScheme = (valid === 'dark') ? 'dark' : 'light';
     document.querySelectorAll('#theme-pills .theme-pill-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.theme === valid);
     });
@@ -4081,6 +4348,27 @@ function appendDictationResult(finalText, interimText) {
     }
 }
 
+// ── Screen Wake Lock API (prevent screen sleep while auto-voice mic is active) ──
+let _micWakeLock = null;
+async function acquireMicWakeLock() {
+    if (!('wakeLock' in navigator) || !navigator.wakeLock || _micWakeLock) return;
+    try {
+        _micWakeLock = await navigator.wakeLock.request('screen');
+        _micWakeLock.addEventListener('release', () => { _micWakeLock = null; });
+    } catch (e) { _micWakeLock = null; }
+}
+async function releaseMicWakeLock() {
+    if (!_micWakeLock) return;
+    const lock = _micWakeLock;
+    _micWakeLock = null;
+    try { await lock.release(); } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && autoVoiceActive) {
+        acquireMicWakeLock();
+    }
+});
+
 function toggleAutoVoice() {
     if (autoVoiceActive) {
         disableAutoVoice();
@@ -4089,6 +4377,7 @@ function toggleAutoVoice() {
         if (ok && recognition) {
             autoVoiceActive = true;
             ignoreSpeechOnSpeechEnd = false;
+            acquireMicWakeLock();
             try { recognition.start(); } catch(e) {}
             toast('เปิดระบบเปิดไมโครโฟนถอดความไทยอัตโนมัติเมื่อกดแตะเลือกผู้พูด', 'success');
         }
@@ -4098,6 +4387,7 @@ function toggleAutoVoice() {
 function disableAutoVoice() {
     autoVoiceActive = false;
     ignoreSpeechOnSpeechEnd = true;
+    releaseMicWakeLock();
     if (recognition) {
         try { recognition.stop(); } catch(e) {}
     }
@@ -4245,11 +4535,24 @@ participantSearchClear.addEventListener('click', () => {
 let editingParticipantId = null;
 let autocompleteContext = null;
 
+function setEditNameDupWarn(msg) {
+    const el = document.getElementById('edit-name-dup-warn');
+    if (!el) return;
+    if (msg) {
+        el.textContent = msg;
+        el.classList.add('visible');
+    } else {
+        el.textContent = '';
+        el.classList.remove('visible');
+    }
+}
+
 function openEditName(id, name) {
     editingParticipantId = id;
     autocompleteContext = null;
     document.getElementById('edit-name-modal-title').textContent = id !== null ? '✏️ แก้ไขชื่อผู้เข้าร่วม' : '👤 เพิ่มผู้เข้าร่วม';
     document.getElementById('edit-name-input').value = name || '';
+    setEditNameDupWarn('');
     openModal('edit-name-modal');
     setTimeout(() => { document.getElementById('edit-name-input').focus(); showAutocomplete(); }, 60);
 }
@@ -4300,17 +4603,20 @@ function showAutocomplete() {
     list.style.display = 'block';
 }
 
-document.getElementById('edit-name-input').addEventListener('input', showAutocomplete);
+document.getElementById('edit-name-input').addEventListener('input', () => {
+    setEditNameDupWarn('');
+    showAutocomplete();
+});
 document.getElementById('edit-name-input').addEventListener('focus', showAutocomplete);
 
 document.getElementById('edit-name-save').addEventListener('click', () => {
-    const newName = document.getElementById('edit-name-input').value.trim();
+    const newName = document.getElementById('edit-name-input').value.trim().replace(/\s+/g, ' ');
     if (!newName) return;
     document.getElementById('autocomplete-list').style.display = 'none';
 
     if (typeof editingParticipantId === 'string' && editingParticipantId.startsWith('seat:')) {
         const seatKey = editingParticipantId.slice(5);
-        let p = participants.find(x => x.name.toLowerCase() === newName.toLowerCase());
+        let p = participants.find(x => normalizeNameKey(x.name) === normalizeNameKey(newName));
         if (!p) {
             p = {id: nextId++, name: newName};
             participants.push(p);
@@ -4320,6 +4626,10 @@ document.getElementById('edit-name-save').addEventListener('click', () => {
         seatingLayout.seats[seatKey] = p.id;
         renderParticipants(); renderSeatingPanel(); markUnsaved('session'); debouncedSaveSession();
     } else if (editingParticipantId !== null) {
+        if (hasParticipantName(newName, editingParticipantId)) {
+            setEditNameDupWarn(`⚠️ "${newName}" มีอยู่ในห้องประชุมแล้ว`);
+            return;
+        }
         const p = participants.find(x => x.id === editingParticipantId);
         if (p) {
             p.name = newName;
@@ -4327,10 +4637,15 @@ document.getElementById('edit-name-save').addEventListener('click', () => {
             markUnsaved('session'); debouncedSaveSession(); saveNamesToCacheBatch([newName]);
         }
     } else {
+        if (hasParticipantName(newName)) {
+            setEditNameDupWarn(`⚠️ "${newName}" มีอยู่ในห้องประชุมแล้ว (ระบบกันชื่อซ้ำอัตโนมัติ)`);
+            return;
+        }
         participants.push({id: nextId++, name: newName});
         renderParticipants(); if (layoutModeIndex === 1) renderSeatingPanel();
         markUnsaved('session'); debouncedSaveSession(); saveNamesToCacheBatch([newName]);
     }
+    setEditNameDupWarn('');
     closeModal('edit-name-modal');
 });
 document.getElementById('edit-name-input').addEventListener('keydown', e => {
@@ -4384,15 +4699,613 @@ document.getElementById('bulk-add-btn').addEventListener('click', () => {
 });
 
 document.getElementById('bulk-confirm').addEventListener('click', async () => {
-    const names = document.getElementById('bulk-textarea').value.split('\n').map(n => n.trim()).filter(Boolean);
-    if (!names.length) { toast('กรุณาใส่รายชื่ออย่างน้อย 1 ชื่อ', 'info'); return; }
-    names.forEach(n => participants.push({id: nextId++, name: n}));
-    renderParticipants();
-    markUnsaved('session');
-    debouncedSaveSession();
+    const rawNames = document.getElementById('bulk-textarea').value
+        .split('\n')
+        .map(n => n.trim().replace(/\s+/g, ' '))
+        .filter(Boolean);
+    if (!rawNames.length) { toast('กรุณาใส่รายชื่ออย่างน้อย 1 ชื่อ', 'info'); return; }
+    const existingKeys = new Set(participants.map(p => normalizeNameKey(p.name)));
+    const uniqueToAdd = [];
+    rawNames.forEach(n => {
+        const key = normalizeNameKey(n);
+        if (key && !existingKeys.has(key)) {
+            existingKeys.add(key);
+            uniqueToAdd.push(n);
+        }
+    });
+    if (uniqueToAdd.length) {
+        uniqueToAdd.forEach(n => participants.push({id: nextId++, name: n}));
+        renderParticipants();
+        if (layoutModeIndex === 1) renderSeatingPanel();
+        markUnsaved('session');
+        debouncedSaveSession();
+        await saveNamesToCacheBatch(uniqueToAdd);
+    }
     closeModal('bulk-add-modal');
-    toast(`เพิ่มรายชื่อ ${names.length} คนเรียบร้อยแล้ว`, 'success');
-    await saveNamesToCacheBatch(names);
+    toast(`เพิ่มรายชื่อ ${uniqueToAdd.length} คนเรียบร้อยแล้ว`, 'success');
+});
+
+// ── Offline + Local OCR Name Extractor (No API Key, Tesseract.js on-demand) ──
+const TESSERACT_CDN_URL = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+let _tesseractScriptPromise = null;
+let _tesseractWorkerPromise = null;
+let _extractItems = [];
+let _extractRejected = [];
+
+function loadTesseractOnDemand() {
+    if (window.Tesseract && typeof window.Tesseract.createWorker === 'function') {
+        return Promise.resolve(window.Tesseract);
+    }
+    if (_tesseractScriptPromise) return _tesseractScriptPromise;
+    _tesseractScriptPromise = new Promise((resolve, reject) => {
+        const sc = document.createElement('script');
+        sc.src = TESSERACT_CDN_URL;
+        sc.async = true;
+        sc.onload = () => {
+            if (window.Tesseract) resolve(window.Tesseract);
+            else { _tesseractScriptPromise = null; reject(new Error('Tesseract not available')); }
+        };
+        sc.onerror = () => {
+            _tesseractScriptPromise = null;
+            reject(new Error('โหลด Tesseract.js ไม่สำเร็จ (ต้องต่ออินเทอร์เน็ตครั้งแรกเพื่อโหลดตัวอ่านภาษาไทย)'));
+        };
+        document.head.appendChild(sc);
+    });
+    return _tesseractScriptPromise;
+}
+
+function preprocessImageForOCR(file) {
+    return new Promise((resolve, reject) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+            try {
+                const maxSide = 2200;
+                const minWidth = 1200;
+                let w = img.naturalWidth || img.width;
+                let h = img.naturalHeight || img.height;
+                let scale = 1;
+                if (w < minWidth && w > 0) scale = Math.min(2.2, minWidth / w);
+                if (Math.max(w * scale, h * scale) > maxSide) {
+                    scale = maxSide / Math.max(w, h);
+                }
+                const cw = Math.max(1, Math.round(w * scale));
+                const ch = Math.max(1, Math.round(h * scale));
+                const canvas = document.createElement('canvas');
+                canvas.width = cw;
+                canvas.height = ch;
+                const ctx = canvas.getContext('2d', {willReadFrequently: true});
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, cw, ch);
+                ctx.drawImage(img, 0, 0, cw, ch);
+                // Mild grayscale + contrast enhancement for clearer Thai vowels/tones
+                const imgData = ctx.getImageData(0, 0, cw, ch);
+                const d = imgData.data;
+                const contrast = 1.25;
+                const intercept = 128 * (1 - contrast);
+                for (let i = 0; i < d.length; i += 4) {
+                    const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+                    const v = Math.max(0, Math.min(255, gray * contrast + intercept));
+                    d[i] = d[i + 1] = d[i + 2] = v;
+                }
+                ctx.putImageData(imgData, 0, 0);
+                URL.revokeObjectURL(url);
+                resolve(canvas);
+            } catch (err) {
+                URL.revokeObjectURL(url);
+                resolve(file);
+            }
+        };
+        img.onerror = () => {
+            URL.revokeObjectURL(url);
+            reject(new Error('ไม่สามารถเปิดไฟล์รูปภาพนี้ได้'));
+        };
+        img.src = url;
+    });
+}
+
+async function runLocalOcrOnImage(file) {
+    if (!file || !file.type.startsWith('image/')) return;
+    const bar = document.getElementById('extract-ocr-bar');
+    const statusEl = document.getElementById('extract-ocr-status');
+    const fillEl = document.getElementById('extract-progress-fill');
+    const previewImg = document.getElementById('extract-img-preview');
+    const imgBtn = document.getElementById('extract-img-btn');
+
+    bar.classList.add('visible');
+    fillEl.style.width = '8%';
+    statusEl.textContent = '⏳ กำลังเตรียมภาพและโหลด Tesseract.js (tha+eng)...';
+    imgBtn.disabled = true;
+
+    try {
+        const previewUrl = URL.createObjectURL(file);
+        previewImg.src = previewUrl;
+        previewImg.style.display = 'block';
+        previewImg.onload = () => URL.revokeObjectURL(previewUrl);
+    } catch (e) {}
+
+    try {
+        const Tesseract = await loadTesseractOnDemand();
+        fillEl.style.width = '20%';
+        if (!_tesseractWorkerPromise) {
+            statusEl.textContent = '⏳ กำลังโหลดโมเดลภาษาไทย+อังกฤษในเครื่อง (ครั้งแรกอาจใช้เวลาสักครู่)...';
+            _tesseractWorkerPromise = Tesseract.createWorker('tha+eng', 1, {
+                logger: m => {
+                    if (!m) return;
+                    if (m.status === 'recognizing text' && typeof m.progress === 'number') {
+                        const pct = Math.round(25 + m.progress * 70);
+                        fillEl.style.width = pct + '%';
+                        statusEl.textContent = `📷 กำลังอ่านข้อความจากรูปภาพ (${Math.round(m.progress * 100)}%)...`;
+                    } else if (m.status && typeof m.progress === 'number') {
+                        const pct = Math.round(10 + m.progress * 15);
+                        fillEl.style.width = pct + '%';
+                    }
+                }
+            }).catch(err => {
+                _tesseractWorkerPromise = null;
+                throw err;
+            });
+        }
+        const worker = await _tesseractWorkerPromise;
+        statusEl.textContent = '📷 กำลังปรับความคมชัดและอ่านข้อความ...';
+        const processed = await preprocessImageForOCR(file);
+        const result = await worker.recognize(processed);
+        const ocrText = (result && result.data && result.data.text) ? result.data.text.trim() : '';
+
+        fillEl.style.width = '100%';
+        if (!ocrText) {
+            statusEl.textContent = '⚠️ ไม่พบข้อความในรูปภาพ ลองใช้รูปที่คมชัดขึ้นหรือวางข้อความโดยตรง';
+        } else {
+            const rawTa = document.getElementById('extract-raw-textarea');
+            rawTa.value = ocrText;
+            statusEl.textContent = '✅ อ่านข้อความจากรูปเสร็จแล้ว — คัดกรองรายชื่อให้อัตโนมัติด้านล่าง';
+            runOfflineNameExtraction();
+        }
+    } catch (err) {
+        fillEl.style.width = '0%';
+        statusEl.textContent = '❌ ' + (err && err.message ? err.message : 'อ่านรูปภาพไม่สำเร็จ');
+    } finally {
+        imgBtn.disabled = false;
+    }
+}
+
+// ── Fuzzy DB Recovery Helpers ──
+const TITLE_STRIP_RE = /^(?:ว่าที่\s*(?:ร้อยตรี|ร้อยโท|ร้อยเอก|พันตรี|ร\.ต\.|ร\.ท\.|ร\.อ\.|พ\.ต\.)\s*|ศ\.ดร\.|รศ\.ดร\.|ผศ\.ดร\.|พล\.ร\.อ\.|พล\.ร\.ท\.|พล\.ร\.ต\.|พล\.อ\.อ\.|พล\.อ\.ท\.|พล\.อ\.ต\.|พล\.ต\.อ\.|พล\.ต\.ท\.|พล\.ต\.ต\.|พ\.ต\.อ\.|พ\.ต\.ท\.|พ\.ต\.ต\.|ร\.ต\.อ\.|ร\.ต\.ท\.|ร\.ต\.ต\.|จ\.ส\.อ\.|จ\.ส\.ต\.|จ\.ส\.ท\.|จ\.ส\.ตร\.|ส\.ต\.อ\.|พล\.อ\.|พล\.ท\.|พล\.ต\.|พ\.อ\.|พ\.ท\.|พ\.ต\.|น\.อ\.|น\.ท\.|น\.ต\.|ร\.อ\.|ร\.ท\.|ร\.ต\.|จ\.อ\.|ส\.อ\.|ด\.ต\.|พลตำรวจเอก|พลตำรวจโท|พลตำรวจตรี|พันตำรวจเอก|พันตำรวจโท|พันตำรวจตรี|ร้อยตำรวจเอก|ร้อยตำรวจโท|ร้อยตำรวจตรี|พลอากาศเอก|พลอากาศโท|พลอากาศตรี|นาวาอากาศเอก|นาวาอากาศโท|นาวาอากาศตรี|จ่าอากาศเอก|พลเรือเอก|พลเรือโท|พลเรือตรี|นาวาเอก|นาวาโท|นาวาตรี|จ่าสิบตำรวจ|จ่าสิบเอก|ดาบตำรวจ|สิบตำรวจเอก|พลเอก|พลโท|พลตรี|พันเอก|พันโท|พันตรี|ร้อยเอก|ร้อยโท|ร้อยตรี|จ่าเอก|สิบเอก|คุณหญิง|ท่านผู้หญิง|หม่อมราชวงศ์|หม่อมหลวง|ม\.ร\.ว\.|ม\.ล\.|นางสาว|น\.ส\.|นส\.|นาย(?!ก)|นาง(?!แบบ|ฟ้า|เอก)|ดร\.|ศ\.|รศ\.|ผศ\.|อ\.|นพ\.|พญ\.|ทพ\.|ทพญ\.|ภก\.|ภญ\.|สพ\.ญ\.|น\.สพ\.|Mr\.|Mrs\.|Ms\.|Dr\.|Prof\.)(?:\s*\(?หญิง\)?)?\s*/i;
+
+function stripThaiTonesForMatch(s) {
+    return s.replace(/[\u0E47-\u0E4E\s.\-]/g, '').toLowerCase();
+}
+function stripTitleCore(s) {
+    return String(s || '').trim().replace(TITLE_STRIP_RE, '').replace(/\s+/g, ' ').trim();
+}
+function levenshteinDist(a, b, maxDist) {
+    const m = a.length, n = b.length;
+    if (Math.abs(m - n) > maxDist) return maxDist + 1;
+    let prev = new Int16Array(n + 1);
+    let curr = new Int16Array(n + 1);
+    for (let j = 0; j <= n; j++) prev[j] = j;
+    for (let i = 1; i <= m; i++) {
+        curr[0] = i;
+        let rowMin = i;
+        const ca = a.charCodeAt(i - 1);
+        for (let j = 1; j <= n; j++) {
+            const cost = ca === b.charCodeAt(j - 1) ? 0 : 1;
+            const v = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost);
+            curr[j] = v;
+            if (v < rowMin) rowMin = v;
+        }
+        if (rowMin > maxDist) return maxDist + 1;
+        const tmp = prev; prev = curr; curr = tmp;
+    }
+    return prev[n];
+}
+
+function tryRecoverNameFromPeopleDB(candidate) {
+    if (!candidate || !allNamesCache || !allNamesCache.length) return null;
+    const candKey = normalizeNameKey(candidate);
+    // Exact match -> no recovery needed
+    for (let i = 0; i < allNamesCache.length; i++) {
+        if (normalizeNameKey(allNamesCache[i]) === candKey) return null;
+    }
+    const candCore = stripThaiTonesForMatch(stripTitleCore(candidate));
+    if (candCore.length < 5) return null;
+
+    let bestName = null;
+    let bestScore = 0;
+    const maxDist = candCore.length >= 10 ? 3 : 2;
+
+    for (let i = 0; i < allNamesCache.length; i++) {
+        const dbName = allNamesCache[i];
+        const dbCore = stripThaiTonesForMatch(stripTitleCore(dbName));
+        if (dbCore.length < 5) continue;
+        if (Math.abs(dbCore.length - candCore.length) > maxDist) continue;
+        const dist = levenshteinDist(candCore, dbCore, maxDist);
+        if (dist <= maxDist) {
+            const sim = 1 - dist / Math.max(candCore.length, dbCore.length);
+            if (sim >= 0.78 && sim > bestScore) {
+                bestScore = sim;
+                bestName = dbName;
+            }
+        }
+    }
+    return bestName;
+}
+
+// ── Offline Thai Name Extraction Engine ──
+function extractThaiNamesOffline(rawText) {
+    const lines = String(rawText || '').split(/\r?\n/);
+    const extracted = [];
+    const rejected = [];
+    const seenBatch = new Set();
+
+    // Non-person words starting with นายก... (must NOT be misread as prefix นาย)
+    const NAYOK_TRAP_RE = /^นายก(?:สมาคม|องค์การ|เทศมนตรี|รัฐมนตรี|สภา|อบจ|อบต|เหล่ากาชาด|สโมสร|มูลนิธิ|คณะกรรมการ|ฯ|\s+(?:อบจ|อบต|สมาคม|สภา|องค์การ|เทศมนตรี|รัฐมนตรี))/;
+
+    // Header / boilerplate / non-name full-line rejections
+    const BOILERPLATE_RE = /^(?:รายชื่อ|บัญชีรายชื่อ|ลำดับ(?:ที่)?|ชื่อ\s*[-–—]\s*(?:นาม)?สกุล|ชื่อสกุล|ตำแหน่ง|หน่วยงาน|สังกัด|หมายเหตุ|ลายมือชื่อ|ลงชื่อ|เบอร์โทร|โทรศัพท์|โทร\.?|อีเมล|e-?mail|คณะกรรมาธิการ|คณะอนุกรรมาธิการ|การประชุม|ระเบียบวาระ|วาระที่|วันที่|เวลา|ณ\s*ห้องประชุม|ห้องประชุม|สภาผู้แทนราษฎร|วุฒิสภา|รัฐสภา|สำนักงานเลขาธิการ|รวมทั้งหมด|รวมจำนวน|หน้าที่|page\s*\d+|ผู้เข้าร่วมประชุม|ผู้มาชี้แจง|ฝ่ายเลขานุการ|กรรมาธิการ|ที่ปรึกษาคณะ|ผู้แทนหน่วยงาน)$/i;
+
+    // Lines starting with organization/position words (when no person title precedes them)
+    const NON_PERSON_START_RE = /^(?:นายก(?:สมาคม|องค์การ|เทศมนตรี|รัฐมนตรี|สภา|อบจ|อบต|เหล่ากาชาด|สโมสร|มูลนิธิ|คณะกรรมการ|ฯ)|ผู้อำนวยการ|รองผู้อำนวยการ|อธิบดี|รองอธิบดี|ปลัด|รองปลัด|เลขาธิการ|รองเลขาธิการ|ผู้ว่าราชการ|รองผู้ว่าราชการ|ผู้บัญชาการ|รองผู้บัญชาการ|ผู้แทน|หัวหน้า|กรรมการ(?:และ|ผู้)?|ที่ปรึกษา|ผู้เชี่ยวชาญ|ผู้ทรงคุณวุฒิ|นักวิชาการ|นักวิเคราะห์|นิติกร|เจ้าพนักงาน|เจ้าหน้าที่|พนักงาน|วิศวกร|สถาปนิก|ประธาน(?:คณะ|กรรมการ|สภา|เจ้าหน้าที่|บริหาร|สมาคม|มูลนิธิ|เครือข่าย)?|รองประธาน|เลขานุการ|ผู้ช่วยเลขานุการ|เหรัญญิก|โฆษก|กรม|กระทรวง|สำนักงาน|สำนัก|กอง|ฝ่าย|กลุ่มงาน|ศูนย์|สถาบัน|บริษัท|ห้างหุ้นส่วน|สมาคม|มูลนิธิ|สหกรณ์|องค์การ|เทศบาล|มหาวิทยาลัย|วิทยาลัย|โรงเรียน|โรงพยาบาล|ธนาคาร|การไฟฟ้า|การประปา|การรถไฟ|คณะ(?:กรรมาธิการ|อนุกรรมาธิการ|กรรมการ|ทำงาน|ผู้แทน)|หมายเหตุ|โทร|เบอร์)/;
+
+    // Prefix detector (strictly guards นาย(?!ก))
+    const HAS_TITLE_RE = /^(?:ว่าที่\s*(?:ร้อยตรี|ร้อยโท|ร้อยเอก|พันตรี|ร\.ต\.|ร\.ท\.|ร\.อ\.|พ\.ต\.)|ศ\.ดร\.|รศ\.ดร\.|ผศ\.ดร\.|พล\.ร\.อ\.|พล\.ร\.ท\.|พล\.ร\.ต\.|พล\.อ\.อ\.|พล\.อ\.ท\.|พล\.อ\.ต\.|พล\.ต\.อ\.|พล\.ต\.ท\.|พล\.ต\.ต\.|พ\.ต\.อ\.|พ\.ต\.ท\.|พ\.ต\.ต\.|ร\.ต\.อ\.|ร\.ต\.ท\.|ร\.ต\.ต\.|จ\.ส\.อ\.|จ\.ส\.ต\.|จ\.ส\.ท\.|จ\.ส\.ตร\.|ส\.ต\.อ\.|พล\.อ\.|พล\.ท\.|พล\.ต\.|พ\.อ\.|พ\.ท\.|พ\.ต\.|น\.อ\.|น\.ท\.|น\.ต\.|ร\.อ\.|ร\.ท\.|ร\.ต\.|จ\.อ\.|ส\.อ\.|ด\.ต\.|พลตำรวจเอก|พลตำรวจโท|พลตำรวจตรี|พันตำรวจเอก|พันตำรวจโท|พันตำรวจตรี|ร้อยตำรวจเอก|ร้อยตำรวจโท|ร้อยตำรวจตรี|พลอากาศเอก|พลอากาศโท|พลอากาศตรี|นาวาอากาศเอก|นาวาอากาศโท|นาวาอากาศตรี|จ่าอากาศเอก|พลเรือเอก|พลเรือโท|พลเรือตรี|นาวาเอก|นาวาโท|นาวาตรี|จ่าสิบตำรวจ|จ่าสิบเอก|ดาบตำรวจ|สิบตำรวจเอก|พลเอก|พลโท|พลตรี|พันเอก|พันโท|พันตรี|ร้อยเอก|ร้อยโท|ร้อยตรี|จ่าเอก|สิบเอก|คุณหญิง|ท่านผู้หญิง|หม่อมราชวงศ์|หม่อมหลวง|ม\.ร\.ว\.|ม\.ล\.|นางสาว|น\.ส\.|นส\.|นาย(?!ก)|นาง(?!แบบ|ฟ้า|เอก)|ดร\.|ศ\.|รศ\.|ผศ\.|อ\.|นพ\.|พญ\.|ทพ\.|ทพญ\.|ภก\.|ภญ\.|สพ\.ญ\.|น\.สพ\.|Mr\.|Mrs\.|Ms\.|Dr\.|Prof\.)/i;
+
+    // Trailing role / organization / metadata cutoffs after a person's name
+    const TRAILING_ROLE_RE = /\s+(?:นายก(?:สมาคม|องค์การ|เทศมนตรี|รัฐมนตรี|สภา|อบจ|อบต|เหล่ากาชาด|สโมสร|มูลนิธิ|คณะกรรมการ|ฯ)|ผู้อำนวยการ|รองผู้อำนวยการ|ผอ\.|รอง\s*ผอ\.|อธิบดี|รองอธิบดี|ปลัด|รองปลัด|เลขาธิการ|รองเลขาธิการ|ผู้ว่าราชการ|รองผู้ว่าราชการ|ผู้แทน|หัวหน้า|ตำแหน่ง|สังกัด|หน่วยงาน|ประธาน|รองประธาน|เลขานุการ|ผู้ช่วยเลขานุการ|กรรมการ|ที่ปรึกษา|ผู้เชี่ยวชาญ|ผู้ทรงคุณวุฒิ|นักวิชาการ|นักวิเคราะห์|นิติกร|เจ้าพนักงาน|เจ้าหน้าที่|โฆษก|เหรัญญิก|กรม|กระทรวง|สำนักงาน|สำนัก|กอง|ฝ่าย|กลุ่มงาน|ศูนย์|สถาบัน|บริษัท|หจก\.|สมาคม|มูลนิธิ|สหกรณ์|องค์การ|เทศบาล|อบจ\.|อบต\.|มหาวิทยาลัย|คณะ|โรงพยาบาล|ธนาคาร|โทร\.?|เบอร์|มือถือ|e-?mail|หมายเหตุ).*$/i;
+
+    const COMPOUND_SURNAME_PARTICLES = new Set(['ณ', 'เดอ', 'แวน', 'ฟอน', 'al', 'bin', 'van', 'von', 'de']);
+
+    lines.forEach(origLine => {
+        const raw = origLine.trim();
+        if (!raw) return;
+
+        // Normalize tabs & OCR pipe/box borders
+        let s = raw.replace(/\t+/g, '   ').replace(/[|│┃┆┇┊┋¦]+/g, ' ').trim();
+        // Strip leading bullets & numbering (Thai and Arabic digits)
+        s = s.replace(/^[•●▪▫■□◆◇★☆\-–—*_~✓✔☑☐]+\s*/, '');
+        s = s.replace(/^(?:ลำดับ(?:ที่)?\s*|ข้อ\s*|ที่\s*)?(?:\(?[0-9๐-๙]{1,3}\)?[\s.)\-:/]+)+/, '').trim();
+        // Strip trailing phone numbers, emails, URLs, parenthetical notes
+        s = s.replace(/\s*\([^)]*\)\s*/g, ' ').trim();
+        s = s.replace(/\s*(?:https?:\/\/\S+|\S+@\S+\.\S+|0[0-9๐-๙][0-9๐-๙\- ]{7,})\s*/g, ' ').trim();
+
+        if (!s || s.length < 3) {
+            rejected.push({raw, reason: 'สั้นเกินไป / ไม่มีชื่อ'});
+            return;
+        }
+        if (/^[0-9๐-๙\s.,:/\-–—()+]+$/.test(s)) {
+            rejected.push({raw, reason: 'ตัวเลข/สัญลักษณ์'});
+            return;
+        }
+        if (BOILERPLATE_RE.test(s)) {
+            rejected.push({raw, reason: 'หัวตาราง/ข้อความทั่วไป'});
+            return;
+        }
+        if (NAYOK_TRAP_RE.test(s)) {
+            rejected.push({raw, reason: 'ตำแหน่ง (นายก...)'});
+            return;
+        }
+
+        // If separated by 2+ spaces (table columns), take the first column if it looks like a name
+        const cols = s.split(/\s{2,}/).map(c => c.trim()).filter(Boolean);
+        let candidate = cols[0] || s;
+
+        // Strip trailing role/org suffixes
+        candidate = candidate.replace(TRAILING_ROLE_RE, '').trim();
+        // Also check full string if first column got emptied
+        if (!candidate && cols.length > 1) {
+            candidate = cols[1].replace(TRAILING_ROLE_RE, '').trim();
+        }
+        // Clean stray punctuation at edges
+        candidate = candidate.replace(/^[,.;:\-–—/\\"'[\]{}]+|[,.;:\-–—/\\"'[\]{}]+$/g, '').replace(/\s+/g, ' ').trim();
+
+        if (!candidate || candidate.length < 3) {
+            rejected.push({raw, reason: 'คัดออกหลังตัดตำแหน่ง'});
+            return;
+        }
+        if (NAYOK_TRAP_RE.test(candidate)) {
+            rejected.push({raw, reason: 'ตำแหน่ง (นายก...)'});
+            return;
+        }
+
+        const hasTitle = HAS_TITLE_RE.test(candidate);
+        if (!hasTitle && NON_PERSON_START_RE.test(candidate)) {
+            rejected.push({raw, reason: 'ตำแหน่ง/หน่วยงาน'});
+            return;
+        }
+
+        // Normalize space after common abbreviated prefixes if OCR glued or split oddly
+        // Trim excess trailing tokens beyond First + Last name (preserving compound surnames like "ณ อยุธยา")
+        const tokens = candidate.split(' ').filter(Boolean);
+        if (hasTitle) {
+            // Check if title is glued to first name (e.g. "นายสมชาย ใจดี") vs separated (e.g. "พล.ต.อ. สมชาย ใจดี")
+            const titleMatch = candidate.match(HAS_TITLE_RE);
+            const titleStr = titleMatch ? titleMatch[0] : '';
+            const afterTitle = candidate.slice(titleStr.length);
+            const titleSeparated = /^\s/.test(afterTitle);
+            const maxTokens = titleSeparated ? 3 : 2;
+            if (tokens.length > maxTokens) {
+                const kept = tokens.slice(0, maxTokens);
+                if (tokens[maxTokens] && COMPOUND_SURNAME_PARTICLES.has(tokens[maxTokens - 1].toLowerCase())) {
+                    kept.push(tokens[maxTokens]);
+                } else if (tokens[maxTokens] && COMPOUND_SURNAME_PARTICLES.has(tokens[maxTokens].toLowerCase()) && tokens[maxTokens + 1]) {
+                    kept.push(tokens[maxTokens], tokens[maxTokens + 1]);
+                }
+                candidate = kept.join(' ');
+            }
+        } else {
+            // Without title: require at least 2 words (First + Last) and reasonable length, no digits
+            if (tokens.length < 2 || /[0-9๐-๙]/.test(candidate)) {
+                rejected.push({raw, reason: 'ไม่พบคำนำหน้าและนามสกุล'});
+                return;
+            }
+            if (tokens.length > 3) {
+                const kept = tokens.slice(0, 2);
+                if (COMPOUND_SURNAME_PARTICLES.has(tokens[1].toLowerCase()) && tokens[2]) kept.push(tokens[2]);
+                else if (COMPOUND_SURNAME_PARTICLES.has(tokens[2].toLowerCase()) && tokens[3]) kept.push(tokens[2], tokens[3]);
+                candidate = kept.join(' ');
+            }
+        }
+
+        // Final sanity check: must contain Thai or Latin letters and not be purely title
+        const coreOnly = stripTitleCore(candidate);
+        if (coreOnly.length < 2 || !/[ก-๙A-Za-z]{2,}/.test(coreOnly)) {
+            rejected.push({raw, reason: 'ไม่พบชื่อบุคคล'});
+            return;
+        }
+
+        // Attempt fuzzy recovery from existing People DB (1,750+ names)
+        let recoveredFrom = null;
+        const dbMatch = tryRecoverNameFromPeopleDB(candidate);
+        if (dbMatch) {
+            recoveredFrom = candidate;
+            candidate = dbMatch;
+        }
+
+        const key = normalizeNameKey(candidate);
+        if (seenBatch.has(key)) {
+            rejected.push({raw, reason: 'ซ้ำในชุดข้อมูลเดียวกัน'});
+            return;
+        }
+        seenBatch.add(key);
+
+        const inRoom = hasParticipantName(candidate);
+        extracted.push({
+            id: 'ext-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            name: candidate,
+            checked: !inRoom, // Automatically uncheck names already in room!
+            inRoom,
+            recoveredFrom
+        });
+    });
+
+    return {extracted, rejected};
+}
+
+function updateExtractSummaryAndConfirmBtn() {
+    const summaryBar = document.getElementById('extract-summary-bar');
+    const summaryText = document.getElementById('extract-summary-text');
+    const confirmBtn = document.getElementById('extract-confirm-btn');
+
+    const total = _extractItems.length;
+    const checkedCount = _extractItems.filter(it => it.checked && it.name.trim()).length;
+    const dupCount = _extractItems.filter(it => it.inRoom).length;
+
+    if (total > 0) {
+        summaryBar.style.display = 'flex';
+        summaryText.textContent = `คัดได้ ${total} ชื่อ · เลือกอยู่ ${checkedCount} ชื่อ` + (dupCount ? ` · ซ้ำในห้อง ${dupCount} ชื่อ (เอาติ๊กออกแล้ว)` : '');
+    } else {
+        summaryBar.style.display = 'none';
+    }
+    confirmBtn.textContent = `เพิ่มรายชื่อที่เลือก (${checkedCount})`;
+    confirmBtn.disabled = checkedCount === 0;
+}
+
+function renderExtractPreview() {
+    const listEl = document.getElementById('extract-preview-list');
+    const rejBox = document.getElementById('extract-rejected-box');
+    const rejSummary = document.getElementById('extract-rejected-summary');
+    const rejList = document.getElementById('extract-rejected-list');
+
+    listEl.innerHTML = '';
+    if (!_extractItems.length) {
+        const empty = document.createElement('div');
+        empty.style.cssText = 'text-align:center;color:var(--text-secondary);font-size:0.8rem;padding:0.75rem;';
+        empty.textContent = 'ยังไม่มีรายชื่อที่คัดได้ — วางข้อความหรือเลือกภาพใบรายชื่อด้านบน';
+        listEl.appendChild(empty);
+    } else {
+        _extractItems.forEach((item, idx) => {
+            item.inRoom = hasParticipantName(item.name);
+            const row = document.createElement('div');
+            row.className = 'extract-preview-row' + (item.inRoom ? ' is-dup' : '');
+
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.checked = item.checked;
+            cb.setAttribute('aria-label', 'เลือก ' + item.name);
+            cb.addEventListener('change', () => {
+                item.checked = cb.checked;
+                updateExtractSummaryAndConfirmBtn();
+            });
+
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.value = item.name;
+            input.setAttribute('aria-label', 'แก้ไขชื่อ');
+
+            const badgeWrap = document.createElement('div');
+            badgeWrap.style.cssText = 'display:flex;gap:0.25rem;flex-shrink:0;';
+
+            const syncBadges = () => {
+                badgeWrap.innerHTML = '';
+                item.inRoom = hasParticipantName(item.name);
+                row.classList.toggle('is-dup', item.inRoom);
+                if (item.recoveredFrom) {
+                    const bRec = document.createElement('span');
+                    bRec.className = 'extract-badge recovered';
+                    bRec.textContent = 'กู้จากฐานข้อมูล';
+                    bRec.title = 'เดิมสแกนได้: ' + item.recoveredFrom;
+                    badgeWrap.appendChild(bRec);
+                }
+                if (item.inRoom) {
+                    const bDup = document.createElement('span');
+                    bDup.className = 'extract-badge dup';
+                    bDup.textContent = 'มีในห้องแล้ว';
+                    badgeWrap.appendChild(bDup);
+                }
+            };
+            syncBadges();
+
+            input.addEventListener('input', () => {
+                item.name = input.value;
+                item.recoveredFrom = null;
+                const nowDup = hasParticipantName(item.name);
+                if (nowDup && item.checked) {
+                    item.checked = false;
+                    cb.checked = false;
+                }
+                syncBadges();
+                updateExtractSummaryAndConfirmBtn();
+            });
+
+            row.appendChild(cb);
+            row.appendChild(input);
+            row.appendChild(badgeWrap);
+            listEl.appendChild(row);
+        });
+    }
+
+    if (_extractRejected.length) {
+        rejBox.style.display = 'block';
+        rejSummary.textContent = `บรรทัดที่คัดออก (${_extractRejected.length}) — คลิกเพื่อดูหรือดึงกลับ`;
+        rejList.innerHTML = '';
+        _extractRejected.forEach((rej, rIdx) => {
+            const rRow = document.createElement('div');
+            rRow.className = 'extract-rejected-row';
+
+            const txt = document.createElement('span');
+            txt.className = 'extract-rejected-text';
+            txt.textContent = `${rej.raw} (${rej.reason})`;
+            txt.title = rej.raw;
+
+            const restoreBtn = document.createElement('button');
+            restoreBtn.type = 'button';
+            restoreBtn.className = 'db-action-btn';
+            restoreBtn.style.cssText = 'padding:0 0.5rem;font-size:0.72rem;white-space:nowrap;';
+            restoreBtn.textContent = '+ ดึงกลับ';
+            restoreBtn.addEventListener('click', () => {
+                const clean = rej.raw.replace(/^[•●▪▫\-–—*_~]+\s*/, '').replace(/^(?:\(?[0-9๐-๙]{1,3}\)?[\s.)\-:/]+)+/, '').trim() || rej.raw;
+                const inRoom = hasParticipantName(clean);
+                _extractItems.push({
+                    id: 'ext-restore-' + Date.now() + '-' + rIdx,
+                    name: clean,
+                    checked: !inRoom,
+                    inRoom,
+                    recoveredFrom: null
+                });
+                _extractRejected.splice(rIdx, 1);
+                renderExtractPreview();
+            });
+
+            rRow.appendChild(txt);
+            rRow.appendChild(restoreBtn);
+            rejList.appendChild(rRow);
+        });
+    } else {
+        rejBox.style.display = 'none';
+    }
+
+    updateExtractSummaryAndConfirmBtn();
+}
+
+function runOfflineNameExtraction() {
+    const rawText = document.getElementById('extract-raw-textarea').value;
+    const res = extractThaiNamesOffline(rawText);
+    _extractItems = res.extracted;
+    _extractRejected = res.rejected;
+    renderExtractPreview();
+}
+
+function openNameExtractModal() {
+    closeMenu();
+    openModal('name-extract-modal');
+    renderExtractPreview();
+    setTimeout(() => document.getElementById('extract-raw-textarea').focus(), 80);
+}
+
+document.getElementById('open-name-extract-btn').addEventListener('click', openNameExtractModal);
+document.getElementById('bulk-open-extract-btn')?.addEventListener('click', () => {
+    const existingText = document.getElementById('bulk-textarea').value;
+    closeModal('bulk-add-modal');
+    if (existingText.trim()) {
+        document.getElementById('extract-raw-textarea').value = existingText;
+    }
+    openNameExtractModal();
+    if (existingText.trim()) runOfflineNameExtraction();
+});
+document.getElementById('extract-run-offline-btn').addEventListener('click', runOfflineNameExtraction);
+document.getElementById('extract-img-btn').addEventListener('click', () => {
+    document.getElementById('extract-img-input').click();
+});
+document.getElementById('extract-img-input').addEventListener('change', e => {
+    const file = e.target.files && e.target.files[0];
+    if (file) runLocalOcrOnImage(file);
+    e.target.value = '';
+});
+document.getElementById('extract-clear-btn').addEventListener('click', () => {
+    document.getElementById('extract-raw-textarea').value = '';
+    document.getElementById('extract-ocr-bar').classList.remove('visible');
+    document.getElementById('extract-img-preview').style.display = 'none';
+    _extractItems = [];
+    _extractRejected = [];
+    renderExtractPreview();
+});
+document.getElementById('extract-select-all-btn').addEventListener('click', () => {
+    _extractItems.forEach(it => { it.checked = !hasParticipantName(it.name); });
+    renderExtractPreview();
+});
+document.getElementById('extract-unselect-all-btn').addEventListener('click', () => {
+    _extractItems.forEach(it => { it.checked = false; });
+    renderExtractPreview();
+});
+document.getElementById('extract-confirm-btn').addEventListener('click', async () => {
+    const existingKeys = new Set(participants.map(p => normalizeNameKey(p.name)));
+    const toAdd = [];
+    _extractItems.forEach(it => {
+        if (!it.checked) return;
+        const clean = String(it.name || '').trim().replace(/\s+/g, ' ');
+        const key = normalizeNameKey(clean);
+        if (clean && key && !existingKeys.has(key)) {
+            existingKeys.add(key);
+            toAdd.push(clean);
+        }
+    });
+    if (toAdd.length) {
+        toAdd.forEach(n => participants.push({id: nextId++, name: n}));
+        renderParticipants();
+        if (layoutModeIndex === 1) renderSeatingPanel();
+        markUnsaved('session');
+        debouncedSaveSession();
+        await saveNamesToCacheBatch(toAdd);
+    }
+    closeModal('name-extract-modal');
+});
+
+// Support Ctrl+V pasting screenshots directly into Name Extractor Modal
+document.addEventListener('paste', e => {
+    const modal = document.getElementById('name-extract-modal');
+    if (!modal || modal.classList.contains('hidden')) return;
+    const items = e.clipboardData && e.clipboardData.items;
+    if (!items) return;
+    for (let i = 0; i < items.length; i++) {
+        if (items[i].type && items[i].type.startsWith('image/')) {
+            const file = items[i].getAsFile();
+            if (file) {
+                e.preventDefault();
+                runLocalOcrOnImage(file);
+                return;
+            }
+        }
+    }
 });
 
 // ── Batched Save Names to People Cache (Firestore writeBatch / Local) ──
@@ -4550,21 +5463,25 @@ document.getElementById('excel-input').addEventListener('change', e => {
             const wb = XLSX.read(new Uint8Array(ev.target.result), {type: 'array'});
             const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header: 1});
             const importedNames = [];
+            const existingKeys = new Set(participants.map(p => normalizeNameKey(p.name)));
             rows.slice(0, 500).forEach(row => {
                 if (Array.isArray(row) && row.length && row[0] !== undefined && row[0] !== null) {
-                    const nm = String(row[0]).trim();
-                    if (nm) {
+                    const nm = String(row[0]).trim().replace(/\s+/g, ' ');
+                    const key = normalizeNameKey(nm);
+                    if (nm && key && !existingKeys.has(key)) {
+                        existingKeys.add(key);
                         participants.push({id: nextId++, name: nm});
                         importedNames.push(nm);
                     }
                 }
             });
             if (importedNames.length) {
-                renderParticipants(); markUnsaved('session'); debouncedSaveSession();
+                renderParticipants(); if (layoutModeIndex === 1) renderSeatingPanel();
+                markUnsaved('session'); debouncedSaveSession();
                 toast(`นำเข้า ${importedNames.length} รายชื่อสำเร็จ`, 'success');
                 await saveNamesToCacheBatch(importedNames);
             } else {
-                toast('ไม่พบรายชื่อในคอลัมน์แรกของไฟล์', 'info');
+                toast('ไม่พบรายชื่อใหม่ในคอลัมน์แรกของไฟล์', 'info');
             }
         } catch {
             toast('ไม่สามารถอ่านไฟล์ Excel นี้ได้', 'error');
@@ -4697,7 +5614,7 @@ document.getElementById('save-list-confirm').addEventListener('click', async () 
     if (!name) { toast('กรุณาใส่ชื่อกลุ่ม', 'error'); return; }
     if (isOffline) {
         const lists = readLocalCollection('participant_lists');
-        lists.push({id: 'grp-' + Date.now(), name, participants: JSON.parse(JSON.stringify(participants)), createdAt: Date.now()});
+        lists.push({id: 'grp-' + Date.now(), name, participants: deepClone(participants), createdAt: Date.now()});
         writeLocalCollection('participant_lists', lists);
         closeModal('save-list-modal');
         toast(`บันทึกกลุ่ม "${name}" แล้ว`, 'success');
@@ -4755,7 +5672,7 @@ document.getElementById('load-list-btn').addEventListener('click', async () => {
             loadB.addEventListener('click', async () => {
                 const ok = await showConfirm('โหลดกลุ่มรายชื่อ', `ต้องการแทนที่รายชื่อปัจจุบันด้วยกลุ่ม "${data.name}" หรือไม่?`);
                 if (!ok) return;
-                participants = JSON.parse(JSON.stringify(data.participants || []));
+                participants = deepClone(data.participants || []);
                 nextId = participants.reduce((m, p) => (p.id > m ? p.id : m), 0) + 1;
                 renderParticipants(); markUnsaved('session'); debouncedSaveSession();
                 closeModal('load-list-modal');
@@ -4864,7 +5781,7 @@ async function enterApp(user) {
     } else {
         const draft = safeStorage.getItem('mn_unsaved_draft');
         if (draft) ta.value = draft;
-        participants = JSON.parse(JSON.stringify(DEFAULT_PARTICIPANTS));
+        participants = deepClone(DEFAULT_PARTICIPANTS);
         nextId = 4;
         renderParticipants();
         updateUnselectedGuard();
@@ -5122,7 +6039,7 @@ async function selectCommittee(id, restoring = false) {
             await createNewSessionWithDate(new Date(), unsavedDraft);
         } else {
             ta.value = '';
-            participants = JSON.parse(JSON.stringify(c?.permanentMembers?.length ? c.permanentMembers.map((nm, idx) => ({id: idx + 1, name: nm})) : DEFAULT_PARTICIPANTS));
+            participants = deepClone(c?.permanentMembers?.length ? c.permanentMembers.map((nm, idx) => ({id: idx + 1, name: nm})) : DEFAULT_PARTICIPANTS);
             nextId = participants.length + 1;
             renderParticipants();
             updateUnselectedGuard();
@@ -5270,14 +6187,14 @@ async function selectSession(id, restoring = false, carryDraft = '', initialPart
     }
     updateSessionHeaderPill(s);
 
-    participants = JSON.parse(JSON.stringify(srcSess?.participants?.length ? srcSess.participants : DEFAULT_PARTICIPANTS));
+    participants = deepClone(srcSess?.participants?.length ? srcSess.participants : DEFAULT_PARTICIPANTS);
     nextId = participants.reduce((m, p) => (p.id > m ? p.id : m), 0) + 1;
     columnCount = srcSess?.columnCount || 2;
     updateColumnLayout(columnCount);
     renderParticipants();
 
     if (srcSess?.seatingLayout) {
-        seatingLayout = JSON.parse(JSON.stringify(srcSess.seatingLayout));
+        seatingLayout = deepClone(srcSess.seatingLayout);
     } else {
         seatingLayout = {chairmanSide: 'left', rowsTop: 2, rowsBottom: 2, seatsPerRow: 8, seatHeight: 52, seats: {}};
     }
@@ -5393,13 +6310,13 @@ async function createNewSessionWithDate(meetingDate, carryDraft = '', partStepMo
     let initNextId = 1;
     const initParticipants = permanentNames.length
         ? permanentNames.map(name => ({id: initNextId++, name}))
-        : JSON.parse(JSON.stringify(DEFAULT_PARTICIPANTS));
+        : deepClone(DEFAULT_PARTICIPANTS);
 
     let initSeating = {chairmanSide: 'left', rowsTop: 2, rowsBottom: 2, seatsPerRow: 8, seatHeight: 52, seats: {}};
     if (sessions.length > 0) {
         const lastS = sessions[sessions.length - 1];
         if (lastS.seatingLayout) {
-            initSeating = JSON.parse(JSON.stringify(lastS.seatingLayout));
+            initSeating = deepClone(lastS.seatingLayout);
             initSeating.seats = {};
             Object.keys(lastS.seatingLayout.seats).forEach(k => {
                 const pid = lastS.seatingLayout.seats[k];
@@ -5958,8 +6875,8 @@ async function saveCurrentSession() {
     if (!currentSessionId) return;
     const targetSessionId = currentSessionId;
     const curS = sessions.find(x => x.id === targetSessionId);
-    const cleanSeating = JSON.parse(JSON.stringify(seatingLayout));
-    const snapshotParticipants = JSON.parse(JSON.stringify(participants));
+    const cleanSeating = deepClone(seatingLayout);
+    const snapshotParticipants = deepClone(participants);
     const snapshotCols = columnCount;
     const snapshotStepMode = curS?.partStepMode || 'odd';
 
@@ -6288,7 +7205,7 @@ document.getElementById('open-history-btn').addEventListener('click', async () =
                     const ok = await showConfirm('โหลดสำเนาเดิม', `ต้องการนำข้อความจากสำเนา "${data.title || 'รายการนี้'}" มาใส่แทนที่ตอนปัจจุบันหรือไม่?`);
                     if (!ok) return;
                     ta.value = data.transcript || '';
-                    participants = JSON.parse(JSON.stringify(data.participants || []));
+                    participants = deepClone(data.participants || []);
                     nextId = participants.reduce((m, p) => (p.id > m ? p.id : m), 0) + 1;
                     renderParticipants();
                     markUnsaved(); debouncedSavePart(); debouncedSaveSession();
